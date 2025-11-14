@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe AI (Python)</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>Tic Tac Toe 🤖 (Python AI)</h1>
+  <div class="board" id="board"></div>
+  <div class="status" id="status"></div>
+  <button onclick="restart()">Restart</button>
+
+<script>
+const boardDiv = document.getElementById('board');
+const statusDiv = document.getElementById('status');
+let board = ["", "", "", "", "", "", "", "", ""];
+let gameOver = false;
+
+function renderBoard() {
+  boardDiv.innerHTML = "";
+  board.forEach((cell, i) => {
+    const cellDiv = document.createElement('div');
+    cellDiv.className = "cell";
+    cellDiv.textContent = cell;
+    cellDiv.addEventListener('click', () => makeMove(i));
+    boardDiv.appendChild(cellDiv);
+  });
+}
+
+function makeMove(i) {
+  if (board[i] !== "" || gameOver) return;
+  board[i] = "X";
+  renderBoard();
+  fetch('/move', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({board})
+  })
+  .then(res => res.json())
+  .then(data => {
+    board = data.board;
+    renderBoard();
+
+    if (data.winner === "X") {
+      statusDiv.textContent = "You win! 🎉";
+      gameOver = true;
+    } else if (data.winner === "O") {
+      statusDiv.textContent = "AI wins! 🤖💪";
+      gameOver = true;
+    } else if (data.draw) {
+      statusDiv.textContent = "It's a draw 🤝";
+      gameOver = true;
+    }
+  });
+}
+
+function restart() {
+  board = ["", "", "", "", "", "", "", "", ""];
+  statusDiv.textContent = "";
+  gameOver = false;
+  renderBoard();
+}
+
+renderBoard();
+</script>
+</body>
+</html>
